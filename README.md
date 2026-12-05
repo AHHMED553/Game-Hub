@@ -1,342 +1,62 @@
-# 🎮 GameHub
-### Your World. Your Games. Your Community.
+# GameHub
 
-GameHub is a modern gaming social network designed to connect gamers, gaming communities, developers, and esports teams in one place.
+**Your world. Your games. Your community.** A bilingual-ready gaming community platform built with Next.js, TypeScript, PostgreSQL, and Supabase.
 
-Discover games, connect with friends, share gaming content, join communities, create teams, participate in tournaments, and showcase your gaming achievements.
+> Development is being delivered in five batches. Batch 1 establishes the application foundation, responsive GameHub feed UI, live Supabase-backed posts/likes, and the first secured database migration. Features not yet shipped are called out in the interface and roadmap rather than presented as working functionality.
 
----
+## Batch 1: foundation and social core
 
-## ✨ Features
+- Responsive dark gaming interface with desktop sidebars and mobile navigation.
+- English/Arabic language toggle with RTL layout.
+- Supabase-backed public feed, post publishing for signed-in users, and likes.
+- Supabase Auth user profile creation trigger and RLS for profiles, posts, likes, follows, and comments.
+- Honest unconfigured state: the app shows setup instructions instead of substituting hardcoded posts for a backend.
 
-### 👤 User Accounts
-- Secure registration and login.
-- User profiles and customizable avatars.
-- Profile covers and biographies.
-- Friend requests and followers.
-- Account privacy settings.
-- Google authentication support.
+## Requirements
 
-### 📰 Social Network
-- Create text posts.
-- Share images and gaming videos.
-- Like and comment on posts.
-- Reply to comments.
-- Share and bookmark posts.
-- Follow other gamers.
-- Personalized activity feed.
+- Node.js 20.9 or newer and npm.
+- A Supabase project (the UI loads gracefully before credentials are provided).
 
-### 🎮 Game Discovery
-- Explore different games.
-- Search and filter games.
-- Browse game categories.
-- View game information.
-- Follow favorite games.
-- Discover trending games.
-
-### 🌐 Gaming Communities
-- Create and join communities.
-- Public and private communities.
-- Community discussions.
-- Community announcements.
-- Member management.
-- Community moderation.
-
-### 🏆 Teams & Clans
-- Create gaming teams.
-- Invite players.
-- Manage team members.
-- Assign team roles.
-- Team profiles.
-- Recruitment posts.
-
-### 🥇 Tournaments
-- Create tournaments.
-- Register players and teams.
-- Single Elimination brackets.
-- Double Elimination brackets.
-- Round Robin competitions.
-- Match scheduling.
-- Results and leaderboards.
-
-### 💬 Messaging
-- Private conversations.
-- Group conversations.
-- Real-time messaging.
-- Online status.
-- Read receipts.
-- Image sharing.
-
-### 🔔 Notifications
-- Friend requests.
-- Likes and comments.
-- New followers.
-- Messages.
-- Team invitations.
-- Tournament updates.
-
-### ⭐ Achievements & XP
-- User levels.
-- Experience points.
-- Achievement badges.
-- Gaming leaderboards.
-- Profile progression.
-
-### 🛠️ Developer Hub
-- Developer profiles.
-- Publish game projects.
-- Upload screenshots.
-- Share development updates.
-- Collect community feedback.
-- Discover independent games.
-
-### 🛡️ Administration
-- User management.
-- Content moderation.
-- Report management.
-- Community management.
-- Platform statistics.
-- Moderation logs.
-- Role-based permissions.
-
----
-
-## 🧰 Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Next.js | Frontend and application framework |
-| TypeScript | Type safety |
-| Tailwind CSS | Styling |
-| Supabase | Backend services |
-| PostgreSQL | Database |
-| Supabase Auth | Authentication |
-| Supabase Realtime | Real-time functionality |
-| Supabase Storage | File storage |
-| Vercel | Deployment |
-
----
-
-## 📋 Requirements
-
-Before installing GameHub, make sure you have:
-
-- Node.js (LTS version).
-- npm.
-- Git.
-- A Supabase account.
-- A Vercel account (for deployment).
-
----
-
-## 🚀 Installation
-
-### 1. Clone the repository
+## Local development
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### 2. Enter the project directory
-
-```bash
-cd gamehub
-```
-
-### 3. Install dependencies
-
-```bash
+git clone https://github.com/AHHMED553/Game-Hub.git
+cd Game-Hub
 npm install
-```
-
-### 4. Configure environment variables
-
-Create a `.env.local` file in the project root.
-
-Add:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
-
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
-
-Replace the placeholders with your actual Supabase project credentials.
-
-Never expose secret keys in frontend code or commit them to Git.
-
-### 5. Configure Supabase
-
-1. Create a new Supabase project.
-2. Configure authentication providers.
-3. Create the required PostgreSQL tables.
-4. Apply database migrations.
-5. Configure Row Level Security (RLS).
-6. Configure Storage buckets and permissions.
-7. Configure authentication redirect URLs.
-
-### 6. Start the development server
-
-```bash
+cp .env.example .env.local
 npm run dev
 ```
 
-Open:
+Open <http://localhost:3000>. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using values from your Supabase project. Use only the publishable/anon key in browser code; never put a service-role key in `NEXT_PUBLIC_*` variables or commit secrets.
 
-```text
-http://localhost:3000
-```
+## Supabase setup
 
----
+1. Create a Supabase project and copy its project URL and publishable key into `.env.local`.
+2. In the Supabase SQL Editor, run `supabase/migrations/202612050001_core_social.sql`.
+3. In Authentication → URL Configuration, set the local site URL to `http://localhost:3000` and add your production domain when deployed.
+4. Configure email confirmation and password recovery in Supabase Auth. Auth pages and flows are part of batch 2.
+5. Restart `npm run dev` after changing environment variables.
 
-## 🌍 Deployment
+The migration creates profile records from Supabase Auth users and enables RLS. Public posts and social metadata are readable; user-owned writes are limited to the authenticated user. Private profile rows are only visible to the owner; private profile/feed visibility rules will be expanded with the follow/friend privacy work.
 
-### Deploy using Vercel
+## Deployment
 
-1. Push your project to GitHub.
-2. Open Vercel.
-3. Import your GameHub repository.
-4. Configure environment variables.
-5. Deploy the application.
-6. Configure your production authentication URLs in Supabase.
+1. Push the project to GitHub and import it into Vercel.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel project settings.
+3. Apply the migration to the production Supabase project.
+4. Add the deployed Vercel URL to Supabase Auth redirect/site URL configuration.
+5. Deploy and verify the feed and auth project settings.
 
-Your GameHub website will be available through your Vercel deployment domain.
+## Delivery plan
 
----
+1. **Foundation & social core** — app shell, responsive UI, feed, initial schema/RLS. (In progress)
+2. **Identity & profiles** — registration, login, reset/verification flows, editable profiles, post comments/media/bookmarks.
+3. **Discovery & communities** — searchable games, game pages, community creation/membership, teams.
+4. **Competition & realtime** — tournaments, messaging, notifications, realtime subscriptions.
+5. **Trust, progression & launch** — achievements, developer hub, admin RBAC/moderation, hardening, QA, deployment docs.
 
-## 📁 Project Structure
+## Current limitations
 
-Expected project organization:
-
-```text
-gamehub/
-│
-├── public/
-│   ├── images/
-│   ├── icons/
-│   └── logos/
-│
-├── src/
-│   ├── app/
-│   │   ├── login/
-│   │   ├── register/
-│   │   ├── dashboard/
-│   │   ├── explore/
-│   │   ├── games/
-│   │   ├── communities/
-│   │   ├── teams/
-│   │   ├── tournaments/
-│   │   ├── messages/
-│   │   ├── notifications/
-│   │   ├── profile/
-│   │   ├── developer/
-│   │   ├── settings/
-│   │   └── admin/
-│   │
-│   ├── components/
-│   │   ├── ui/
-│   │   ├── layout/
-│   │   ├── social/
-│   │   ├── games/
-│   │   └── shared/
-│   │
-│   ├── lib/
-│   │   ├── supabase/
-│   │   ├── auth/
-│   │   └── utils/
-│   │
-│   ├── hooks/
-│   ├── types/
-│   └── styles/
-│
-├── supabase/
-│   └── migrations/
-│
-├── .env.example
-├── .gitignore
-├── package.json
-├── tsconfig.json
-├── next.config.ts
-└── README.md
-```
-
-This is the intended structure; actual files should reflect the implemented application.
-
----
-
-## 🔐 Security
-
-GameHub follows security best practices:
-
-- Passwords managed by Supabase Auth.
-- Row Level Security policies.
-- Server-side authorization.
-- Protected administrator routes.
-- File upload validation.
-- Input validation.
-- Rate limiting.
-- Secure environment variables.
-- Protection against unauthorized access.
-
----
-
-## 🎨 Design Philosophy
-
-GameHub uses a premium gaming-inspired interface.
-
-Design characteristics:
-
-- Dark futuristic interface.
-- Black and navy backgrounds.
-- Purple and electric blue accents.
-- Modern cards and navigation.
-- Smooth animations.
-- Responsive layouts.
-- Arabic RTL support.
-- English LTR support.
-
----
-
-## 🗺️ Development Roadmap
-
-- [ ] Project foundation and UI.
-- [ ] Authentication system.
-- [ ] User profiles.
-- [ ] Social feed.
-- [ ] Game discovery.
-- [ ] Gaming communities.
-- [ ] Teams and clans.
-- [ ] Messaging system.
-- [ ] Notifications.
-- [ ] Tournament management.
-- [ ] Achievements and XP.
-- [ ] Developer Hub.
-- [ ] Administration dashboard.
-- [ ] Security testing.
-- [ ] Production deployment.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Make your changes.
-4. Test your implementation.
-5. Submit a Pull Request.
-
----
-
-## 📄 License
-
-Choose and add an appropriate open-source license before distributing this project.
-
----
-
-## 💜 GameHub
-
-**Your World. Your Games. Your Community.**
-
-Built for gamers. Powered by community.
+- Authentication flows, media storage, comments UI, games, communities, teams, tournament workflows, messaging, notifications, admin, and progression are not included in batch 1.
+- Trending titles in the sidebar are visual navigation suggestions only; database game discovery will be implemented in batch 3.
+- No Supabase credentials are bundled. Do not treat the interface as production-ready until migrations, auth configuration, storage policies, rate limits, privacy requirements, and security testing are completed.
